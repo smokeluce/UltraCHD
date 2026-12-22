@@ -7,8 +7,8 @@ zero-risk cleanup logic and automatic system detection.
 
 - Windows 10/11
 - PowerShell 5+ or PowerShell 7+
-- `chdman.exe` (from MAME or RetroArch) — required
-- `7za.exe` (standalone 7-Zip console binary) — required for `.7z` archives; download from [7-zip.org](https://www.7-zip.org/download.html)
+- `chdman.exe` — bundled, required
+- `7za.exe` — bundled; required for `.7z` archives
 - `UnRAR.exe` (freeware command-line UnRAR by RARlab) — required for `.rar` archives; download from [rarlab.com](https://www.rarlab.com/rar_add.htm) ("UnRAR for Windows")
 
 `.zip` archives work with no additional tools. `7za.exe` and `UnRAR.exe` are only needed if you have archives in those formats.

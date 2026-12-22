@@ -43,8 +43,8 @@ UltraCHD is built for users who want a deterministic, repeatable, and low-fricti
 
 - Windows
 - PowerShell 5+ or PowerShell 7+
-- [CHDMAN](https://www.mamedev.org/) (included with MAME) — place `chdman.exe` in the same folder as the script
-- `7za.exe` (standalone 7-Zip console binary) — required for `.7z` archives; not bundled, download from [7-zip.org](https://www.7-zip.org/download.html)
+- [CHDMAN](https://www.mamedev.org/) — bundled (`chdman.exe` in repo root)
+- `7za.exe` (standalone 7-Zip console binary) — bundled; required for `.7z` archives
 - `UnRAR.exe` (freeware command-line UnRAR by RARlab) — required for `.rar` archives; not bundled, download from [rarlab.com](https://www.rarlab.com/rar_add.htm) ("UnRAR for Windows")
 - Sufficient disk space for temporary extraction and output CHDs
 

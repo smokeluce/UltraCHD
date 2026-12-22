@@ -1,5 +1,5 @@
 ﻿#region Initialization
-# UltraCHD v0.9.0
+# UltraCHD v0.9.1
 # Author: Paul Swonger (smokeluce)
 # https://github.com/smokeluce/UltraCHD
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
@@ -258,6 +258,55 @@ function Detect-PS2CD {
     return ($text.Contains("BOOT2"))
 }
 
+
+# PS2CD (robust): parse ISO9660 root directory, locate SYSTEM.CNF wherever it
+# lives on disc, read it, check for BOOT2. The 4 MB header scan misses discs
+# whose SYSTEM.CNF sits deep in the image (e.g. Dynasty Warriors 2, ~371 MB).
+function Detect-PS2CD-Cnf {
+    param([string]$Path, [long]$BaseOffset = 0)
+    try {
+        $fs = [System.IO.File]::OpenRead($Path)
+        try {
+            foreach ($layout in @(@(2352,24), @(2048,0))) {
+                $secSize = $layout[0]; $dataOff = $layout[1]
+                $readSec = {
+                    param([long]$Lba)
+                    $buf = New-Object byte[] 2048
+                    $fs.Seek($BaseOffset + $Lba*$secSize + $dataOff, [System.IO.SeekOrigin]::Begin) | Out-Null
+                    if ($fs.Read($buf,0,2048) -lt 2048) { return $null }
+                    return $buf
+                }
+                $pvd = & $readSec 16
+                if (-not $pvd) { continue }
+                if ([System.Text.Encoding]::ASCII.GetString($pvd,1,5) -ne "CD001") { continue }
+                $rootLba  = [BitConverter]::ToUInt32($pvd, 156+2)
+                $rootSize = [BitConverter]::ToUInt32($pvd, 156+10)
+                $root = & $readSec $rootLba
+                if (-not $root) { continue }
+                $i = 0
+                while ($i -lt $rootSize -and $i -lt 2048 -and $root[$i] -gt 0) {
+                    $len = $root[$i]
+                    if ($len -lt 34) { break }
+                    $nameLen = $root[$i+32]
+                    $name = [System.Text.Encoding]::ASCII.GetString($root, $i+33, $nameLen)
+                    if ($name -like "SYSTEM.CNF*") {
+                        $cnfLba  = [BitConverter]::ToUInt32($root, $i+2)
+                        $cnfSize = [BitConverter]::ToUInt32($root, $i+10)
+                        $cnf = & $readSec $cnfLba
+                        if ($cnf) {
+                            $text = [System.Text.Encoding]::ASCII.GetString($cnf, 0, [Math]::Min($cnfSize,2048))
+                            if ($text.Contains("BOOT2")) { return $true }
+                        }
+                        return $false
+                    }
+                    $i += $len
+                }
+            }
+            return $false
+        } finally { $fs.Dispose() }
+    } catch { return $false }
+}
+
 # Master detection: returns a system string for any supported input file.
 # Detection order: most-specific / least-ambiguous signatures are checked first.
 # Sega family (Saturn/SegaCD/Dreamcast) checked before generic PS fallbacks.
@@ -360,7 +409,7 @@ function Get-SystemType {
         if (Detect-NeoGeoCD  $data) { return "NeoGeoCD"  }
         # 7. PS2 - UDF markers (DVD) or BOOT2 in SYSTEM.CNF (CD)
         if (Detect-UDF       $data) { return "PS2DVD"    }
-        if (Detect-PS2CD     $data) { return "PS2CD"     }
+        if ((Detect-PS2CD $data) -or (Detect-PS2CD-Cnf $binPath $dataByteOffset)) { return "PS2CD" }
         # 8. PS1 - final fallback for CUE/BIN with a data track
         return "PS1"
     }
@@ -377,7 +426,7 @@ function Get-SystemType {
         if (Detect-PCEngineCD $data) { return "PCEngineCD" }
         if (Detect-NeoGeoCD   $data) { return "NeoGeoCD"   }
         if (Detect-UDF        $data) { return "PS2DVD"     }
-        if (Detect-PS2CD      $data) { return "PS2CD"      }
+        if ((Detect-PS2CD $data) -or (Detect-PS2CD-Cnf $Path)) { return "PS2CD" }
         return "UnknownISO"
     }
 
@@ -393,7 +442,7 @@ function Get-SystemType {
         if (Detect-PCEngineCD $data) { return "PCEngineCD" }
         if (Detect-NeoGeoCD   $data) { return "NeoGeoCD"   }
         if (Detect-UDF        $data) { return "PS2DVD"     }
-        if (Detect-PS2CD      $data) { return "PS2CD"      }
+        if ((Detect-PS2CD $data) -or (Detect-PS2CD-Cnf $Path)) { return "PS2CD" }
         return "PS1"
     }
 

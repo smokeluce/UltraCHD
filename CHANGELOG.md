@@ -4,6 +4,12 @@ All notable changes to UltraCHD are documented here.
 
 ---
 
+## [0.9.1] – 2026-12-22
+
+### Fixed
+- PS2 CD detection: parse ISO9660 root directory and read SYSTEM.CNF wherever it lives on disc, instead of only scanning the first 4 MB. Discs like Dynasty Warriors 2 (SYSTEM.CNF ~371 MB in) were misdetected as PS1.
+- Repository restructured: current release at root, banner in `assets/`, old version folders removed (preserved in git history/tags).
+
 ## [0.9.0] – 2026-03-04
 
 ### Added

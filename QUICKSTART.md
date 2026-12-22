@@ -83,7 +83,7 @@ YourFolder/
 
 ## Known Limitations
 
-These archive and disc image structures are not fully supported in 0.9.0. Source archives are never deleted, so nothing is lost — but be aware of the following:
+These archive and disc image structures are not fully supported in 0.9.1. Source archives are never deleted, so nothing is lost — but be aware of the following:
 
 | Situation | Behaviour |
 |---|---|

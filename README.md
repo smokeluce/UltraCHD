@@ -1,8 +1,8 @@
 # UltraCHD
 
-![UltraCHD Banner](banner.png)
+![UltraCHD Banner](assets/banner.png)
 
-[![Version](https://img.shields.io/badge/version-0.9.0-00d278?style=flat-square&labelColor=0a0c0f)](https://github.com/smokeluce/UltraCHD)
+[![Version](https://img.shields.io/badge/version-0.9.1-00d278?style=flat-square&labelColor=0a0c0f)](https://github.com/smokeluce/UltraCHD)
 [![PowerShell](https://img.shields.io/badge/PowerShell-5%2B%20%7C%207%2B-5391FE?style=flat-square&labelColor=0a0c0f&logo=powershell&logoColor=white)](https://github.com/PowerShell/PowerShell)
 [![Platform](https://img.shields.io/badge/platform-Windows-0078D4?style=flat-square&labelColor=0a0c0f&logo=windows&logoColor=white)](https://github.com/smokeluce/UltraCHD)
 [![CHDMAN](https://img.shields.io/badge/requires-CHDMAN-ff6b35?style=flat-square&labelColor=0a0c0f)](https://www.mamedev.org/)
@@ -119,7 +119,7 @@ UltraCHD reads disc image headers to identify the system automatically — no ma
 
 ## Known Limitations
 
-These edge cases are not handled in 0.9.0. Archives that trigger them will either be quarantined or produce an incomplete CHD — source files are never deleted, so nothing is lost.
+These edge cases are not handled in 0.9.1. Archives that trigger them will either be quarantined or produce an incomplete CHD — source files are never deleted, so nothing is lost.
 
 **DiscJuggler `.cdi` images**
 `.cdi` is a Dreamcast disc format created by DiscJuggler. Modern chdman (0.139+) cannot convert it — it reads the file but produces zero tracks and an empty output. UltraCHD identifies `.cdi` files by their footer signature (last 4 bytes: `0x80000004` for v2.0, `0x80000006` for v3.x) and quarantines them with a clear error message rather than producing a corrupt CHD. **Workaround:** convert the `.cdi` to GDI or BIN/CUE using a tool such as [CDI2GDI](https://github.com/rizaumami/cdi2gdi) before running UltraCHD.
@@ -162,7 +162,7 @@ UltraCHD aims to be:
 
 ## Versioning
 
-Current version: **0.9.0**
+Current version: **0.9.1**
 
 ---
 
